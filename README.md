@@ -1,34 +1,35 @@
 # romsite
 
-Our class project: a catalog site for GameCube, Wii and Wii U games (about 2,500 of them). MySQL database, PHP pages.
+Catalog site for GameCube, Wii and Wii U games (about 2,500). MySQL database, PHP pages.
 
 ## Setup
 
-You need MySQL 8 (we use Workbench) and PHP. XAMPP gives you both.
+Requires MySQL 8 and PHP (or XAMPP, which has both).
 
-1. Run `emulator_site.sql` in Workbench. It builds the database with sample data. Heads up: it drops the database first, so running it again wipes everything.
-2. Load the full game list. Open `import_games.sql` and run step 1. Then right-click the `games_import` table, pick Table Data Import Wizard, and import `games.csv`. Then run steps 3 to 7. The comments in the file explain it.
-3. Database login: if you're on XAMPP with `root` and no password, skip this. Otherwise copy `config.example.php` to `config.php` and put your settings in the copy. `config.php` is git-ignored, so your password stays on your machine.
-4. In the project folder, run `php -S localhost:8000` and go to http://localhost:8000. Or drop the folder in XAMPP's `htdocs` and use Apache.
+1. Run `emulator_site.sql` in MySQL Workbench. This creates the database and sample data. It drops the database first, so rerunning it deletes all data.
+2. Open `import_games.sql` and run step 1. Right-click the `games_import` table, choose Table Data Import Wizard, and import `games.csv`. Then run steps 3 to 7.
+3. If your MySQL login is not `root` with no password, copy `config.example.php` to `config.php` and enter your settings there. `config.php` is in `.gitignore`.
+4. In the project folder, run `php -S localhost:8000` and open http://localhost:8000. With XAMPP, put the folder in `htdocs` and start Apache.
 
-To try logging in, use one of the test accounts: `retro_fan` / `retro-demo-1` or `pixelqueen` / `pixel-demo-1`.
+Test accounts: `retro_fan` / `retro-demo-1` and `pixelqueen` / `pixel-demo-1`.
 
 ## Files
 
 - `emulator_site.sql`: creates the tables (consoles, publishers, genres, games, game_genres, users, reviews, favorites)
-- `games.csv` and `import_games.sql`: the full game list and the script that loads it
-- `database.php`: the database connection, reads `config.php`
-- `config.example.php`: default database settings, copy it to `config.php` to change them
-- `session.php`: login session setup, every page that uses login includes it
-- `index.php`: the main page
-- `game.php`: page for one game, with its reviews and favorites
+- `games.csv`: full game list
+- `import_games.sql`: loads `games.csv` into the database
+- `database.php`: database connection, reads `config.php`
+- `config.example.php`: default database settings
+- `session.php`: login session setup
+- `index.php`: main page
+- `game.php`: single game page with reviews and favorites
 - `style.css`: shared styles
-- `signup_setup.php`, `site-login.php`, `site-logout.php`: accounts
-- `index-retro-site.html`: static mockup, works without a database
-- `data-forretrosite.json` and `pull_json.php`: old way of loading data, you don't need it if you ran `import_games.sql`
+- `signup_setup.php`, `site-login.php`, `site-logout.php`: sign up, log in, log out
+- `index-retro-site.html`: static mockup, no database needed
+- `data-forretrosite.json`, `pull_json.php`: older data import, replaced by `import_games.sql`
 
-## Working together
+## Git
 
-- `git pull` before you start.
-- Add files by name (`git add index.php`), not `git add .`
-- Don't commit passwords or `config.php`.
+- Run `git pull` before starting work.
+- Add files by name (`git add index.php`) instead of `git add .`
+- Do not commit passwords or `config.php`.
