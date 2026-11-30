@@ -1,44 +1,34 @@
 # romsite
 
-Database and website for an emulator catalog (GameCube, Wii, Wii U and more), built with MySQL.
+Our class project: a catalog site for GameCube, Wii and Wii U games (about 2,500 of them). MySQL database, PHP pages.
 
-## Getting started
+## Setup
 
-```
-git clone https://github.com/WCM20XXv/romsite
-```
+You need MySQL 8 (we use Workbench) and PHP. XAMPP gives you both.
 
-Before you start working each time, run `git pull`. When you're done:
+1. Run `emulator_site.sql` in Workbench. It builds the database with sample data. Heads up: it drops the database first, so running it again wipes everything.
+2. Load the full game list. Open `import_games.sql` and run step 1. Then right-click the `games_import` table, pick Table Data Import Wizard, and import `games.csv`. Then run steps 3 to 7. The comments in the file explain it.
+3. Database login: if you're on XAMPP with `root` and no password, skip this. Otherwise copy `config.example.php` to `config.php` and put your settings in the copy. `config.php` is git-ignored, so your password stays on your machine.
+4. In the project folder, run `php -S localhost:8000` and go to http://localhost:8000. Or drop the folder in XAMPP's `htdocs` and use Apache.
 
-```
-git add .
-git commit -m "what you changed"
-git push
-```
+To try logging in, use one of the test accounts: `retro_fan` / `retro-demo-1` or `pixelqueen` / `pixel-demo-1`.
 
-Never commit passwords. Put them in your own `config.php` (or a `.env` file), which `.gitignore` keeps out of the repo.
+## Files
 
-## Running the site locally (XAMPP)
+- `emulator_site.sql`: creates the tables (consoles, publishers, genres, games, game_genres, users, reviews, favorites)
+- `games.csv` and `import_games.sql`: the full game list and the script that loads it
+- `database.php`: the database connection, reads `config.php`
+- `config.example.php`: default database settings, copy it to `config.php` to change them
+- `session.php`: login session setup, every page that uses login includes it
+- `index.php`: the main page
+- `game.php`: page for one game, with its reviews and favorites
+- `style.css`: shared styles
+- `signup_setup.php`, `site-login.php`, `site-logout.php`: accounts
+- `index-retro-site.html`: static mockup, works without a database
+- `data-forretrosite.json` and `pull_json.php`: old way of loading data, you don't need it if you ran `import_games.sql`
 
-1. Start Apache and MySQL in XAMPP, and put this folder in `htdocs`.
-2. Load the database: run `emulator_site.sql` (it creates `emulator_site` with sample data).
-3. Open `http://localhost/romsite/index.php`.
+## Working together
 
-### Database settings
-
-The site reads its database settings from `config.php`. That file is **not** in git, so each person keeps their own.
-
-- On a fresh XAMPP install (user `root`, no password) you don't need to do anything: without `config.php` the site uses the defaults in `config.example.php`.
-- If your MySQL has a password, a different user, or another port: copy `config.example.php` to `config.php` and edit the copy. Never commit `config.php`.
-- Set `'debug' => true` in your own `config.php` to see the real database error on the page while you're working.
-
-### Demo accounts
-
-After loading `emulator_site.sql` you can log in with these test accounts:
-
-| Username | Password |
-|---|---|
-| `retro_fan` | `retro-demo-1` |
-| `pixelqueen` | `pixel-demo-1` |
-
-They are for local testing only. Delete them before the site goes anywhere public.
+- `git pull` before you start.
+- Add files by name (`git add index.php`), not `git add .`
+- Don't commit passwords or `config.php`.
