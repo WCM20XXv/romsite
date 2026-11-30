@@ -2,7 +2,7 @@
 // game.php?id=123 : the detail page for one game.
 // Shows the game's facts, genres, average rating and every review.
 // Logged-in members can also write/edit their review and add/remove a favorite.
-session_start();
+require 'session.php';
 require 'database.php';
 
 // ---------------------------------------------------------------
@@ -191,7 +191,8 @@ $pageTitle = $game ? $game['title'] : 'Game not found';
       <h3>Member</h3>
       <p>
         <?php if (isset($_SESSION['username'])): ?>
-          Logged in as <b><?= h($_SESSION['username']) ?></b><br><a href="site-logout.php">Log out</a>
+          Logged in as <b><?= h($_SESSION['username']) ?></b><br>
+          <form method="POST" action="site-logout.php" style="display:inline"><button type="submit">Log out</button></form>
         <?php else: ?>
           Not logged in.<br><a href="index.php#join">Log in or join</a>
         <?php endif; ?>
