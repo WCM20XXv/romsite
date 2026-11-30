@@ -159,9 +159,14 @@ INSERT INTO games (title, release_year, console_id, publisher_id) VALUES
 INSERT INTO game_genres (game_id, genre_id) VALUES
   (1, 1), (2, 2), (3, 4), (3, 5), (4, 1), (5, 3), (6, 3), (7, 1);
 
+-- Demo accounts you can log in with (for testing only):
+--   retro_fan  / retro-demo-1
+--   pixelqueen / pixel-demo-1
+-- The long $2y$... strings are bcrypt hashes of those passwords, made with
+-- PHP's password_hash(). Never put a real password in this file.
 INSERT INTO users (username, email, password_hash) VALUES
-  ('retro_fan', 'retro@example.com', 'placeholder-hash'),
-  ('pixelqueen', 'pixel@example.com', 'placeholder-hash');
+  ('retro_fan', 'retro@example.com', '$2y$10$MTkxvrA8cpaoGStba3Vt2eAjbf2GfnNXQ2NONr.VZ4vAWBl1lSdfy'),
+  ('pixelqueen', 'pixel@example.com', '$2y$10$juGDsh85/JznipPoSDfMcuk/KFWDz3EuHYgmHgnogdDEbvVQLw962');
 
 INSERT INTO reviews (user_id, game_id, rating, body) VALUES
   (1, 2, 5, 'Best Zelda on GameCube.'),

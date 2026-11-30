@@ -1,6 +1,14 @@
 <?php
-session_start();
+require 'session.php';
 require 'database.php';
+
+// Messages for the Join / Log In box (each one shows once, then disappears).
+$notice         = flash_get('notice');
+$loginError     = flash_get('login_error');
+$loginUsername  = flash_get('login_username', '');
+$signupError    = flash_get('signup_error');
+$signupUsername = flash_get('signup_username', '');
+$signupEmail    = flash_get('signup_email', '');
 
 // 1. Fetch Consoles formatted for your JS array: {n, m, y, e}
 $consolesData = $pdo->query("
@@ -104,6 +112,7 @@ foreach ($favsRaw as $row) {
   .login input{width:100%;margin:2px 0 6px;padding:3px;font:13px Verdana;border:2px inset #999}
   .auth-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
   .notice{padding:6px 8px;margin-bottom:8px;background:#eef0ff;border:2px solid var(--navy);font-weight:bold}
+  .form-error{background:#ffe8e0;border-color:var(--hot);color:#900}
   .tiny{margin-top:10px;font-size:11px;color:#444;text-align:center}
   .status{display:flex;justify-content:space-between;padding:3px 8px;font-size:12px;border-top:1px solid #808080}
   :focus-visible{outline:2px dotted var(--hot);outline-offset:2px}
@@ -162,31 +171,39 @@ foreach ($favsRaw as $row) {
 
       <h2 id="join">✎ Club Membership</h2>
 
-      <?php if (isset($_GET['joined'])): ?>
-        <div class="notice">Welcome to the club! Your account has been created—you can log in below.</div>
+      <?php if ($notice): ?>
+        <div class="notice"><?= htmlspecialchars($notice) ?></div>
       <?php endif; ?>
 
       <?php if (isset($_SESSION['username'])): ?>
         <div class="box">
-          Logged in as <b><?= htmlspecialchars($_SESSION['username']) ?></b>! 
-          <a href="site-logout.php"><button type="button">Log Out</button></a>
+          Logged in as <b><?= htmlspecialchars($_SESSION['username']) ?></b>!
+          <form method="POST" action="site-logout.php" style="display:inline">
+            <button type="submit">Log Out</button>
+          </form>
         </div>
       <?php else: ?>
         <div class="auth-grid">
           <div class="box login">
             <b>Join the Club (Sign Up)</b><br><br>
+            <?php if ($signupError): ?>
+              <div class="notice form-error" role="alert"><?= htmlspecialchars($signupError) ?></div>
+            <?php endif; ?>
             <form method="POST" action="signup_setup.php">
-              <label>Username<input type="text" name="username" required aria-label="Username"></label>
-              <label>Email<input type="email" name="email" required aria-label="Email"></label>
-              <label>Password<input type="password" name="password" required aria-label="Password"></label>
+              <label>Username<input type="text" name="username" required minlength="3" maxlength="30" pattern="[A-Za-z0-9_]+" title="Letters, numbers and _ only" value="<?= htmlspecialchars($signupUsername) ?>" aria-label="Username"></label>
+              <label>Email<input type="email" name="email" required maxlength="255" value="<?= htmlspecialchars($signupEmail) ?>" aria-label="Email"></label>
+              <label>Password (8+ characters)<input type="password" name="password" required minlength="8" maxlength="72" aria-label="Password"></label>
               <button type="submit">Sign Me Up!</button>
             </form>
           </div>
 
           <div class="box login">
             <b>Member Log In</b><br><br>
+            <?php if ($loginError): ?>
+              <div class="notice form-error" role="alert"><?= htmlspecialchars($loginError) ?></div>
+            <?php endif; ?>
             <form method="POST" action="site-login.php">
-              <label>Username<input type="text" name="username" required aria-label="Login Username"></label>
+              <label>Username<input type="text" name="username" required value="<?= htmlspecialchars($loginUsername) ?>" aria-label="Login Username"></label>
               <label>Password<input type="password" name="password" required aria-label="Login Password"></label>
               <button type="submit">Log In</button>
             </form>
