@@ -17,9 +17,9 @@ $consolesData = $pdo->query("
     ORDER BY release_year ASC
 ")->fetchAll();
 
-// 2. Fetch Games formatted for your JS array: {t, y, c, p, g}
+// 2. Fetch Games formatted for your JS array: {id, t, y, c, p, g}
 $gamesRaw = $pdo->query("
-    SELECT g.title AS t, g.release_year AS y, c.name AS c, COALESCE(p.name, 'Unknown') AS p,
+    SELECT g.game_id AS id, g.title AS t, g.release_year AS y, c.name AS c, COALESCE(p.name, 'Unknown') AS p,
            GROUP_CONCAT(DISTINCT ge.name SEPARATOR '||') AS genres_str
     FROM games g
     JOIN consoles c ON g.console_id = c.console_id
@@ -32,8 +32,9 @@ $gamesRaw = $pdo->query("
 $gamesData = [];
 foreach ($gamesRaw as $row) {
     $gamesData[] = [
+        'id' => (int)$row['id'],
         't' => $row['t'],
-        'y' => (int)$row['y'],
+        'y' => $row['y'] === null ? null : (int)$row['y'],  // NULL year stays blank
         'c' => $row['c'],
         'p' => $row['p'],
         'g' => $row['genres_str'] ? explode('||', $row['genres_str']) : []
@@ -69,56 +70,7 @@ foreach ($favsRaw as $row) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Emulator Site - Game Catalog</title>
-<style>
-  :root{--desk:#2b2b6b;--silver:#d4d0c8;--navy:#0a246a;--sky:#a6caf0;--paper:#fffff0;--hot:#ff3300;--lime:#99ff00;--purple:#6a1fb5}
-  *{box-sizing:border-box}
-  body{margin:0;padding:14px;font:14px/1.45 Verdana,Tahoma,Geneva,sans-serif;color:#000;background-color:var(--desk);
-    background-image:radial-gradient(circle,rgba(255,255,255,.35) 1px,transparent 1.5px);background-size:22px 22px}
-  a{color:#0000ee} a:visited{color:#551a8b} a:hover{color:var(--hot)}
-  .win{max-width:900px;margin:0 auto;background:var(--silver);border:2px solid;border-color:#fff #404040 #404040 #fff;box-shadow:6px 6px 0 rgba(0,0,0,.5);padding:3px}
-  .titlebar{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 6px;font-weight:bold;font-size:13px;color:#fff;
-    background:linear-gradient(90deg,var(--navy),var(--purple) 65%,var(--sky))}
-  .btns span{display:inline-block;width:18px;height:16px;margin-left:2px;text-align:center;line-height:14px;font-size:11px;color:#000;background:var(--silver);border:2px solid;border-color:#fff #404040 #404040 #fff}
-  .menu{padding:3px 6px;border-bottom:1px solid #808080;font-size:13px}
-  .menu a{margin-right:14px;color:#000;text-decoration:none}.menu a:hover{text-decoration:underline;color:var(--navy)}
-  .ticker{background:#000;color:var(--lime);font:bold 13px "Courier New",monospace;padding:4px 0;overflow:hidden;white-space:nowrap}
-  .ticker span{display:inline-block;padding-left:100%;animation:scroll 26s linear infinite}
-  @keyframes scroll{to{transform:translateX(-100%)}}
-  .page{display:grid;grid-template-columns:200px 1fr;gap:6px;padding:6px}
-  .side,.main{background:var(--paper);border:2px solid;border-color:#808080 #fff #fff #808080;padding:10px}
-  h1{margin:0 0 6px;padding:6px 10px;font:bold 38px/1.05 "Arial Black",Impact,sans-serif;letter-spacing:-1px;color:#fff;text-shadow:2px 2px 0 #000;
-    background:linear-gradient(#7b3fe0,#0a246a);border:2px solid;border-color:#fff #404040 #404040 #fff}
-  h2{margin:18px 0 6px;padding:3px 8px;font:bold 15px Verdana,sans-serif;color:#fff;background:var(--navy)}
-  .side h3{margin:0 0 6px;font-size:13px;color:var(--navy);border-bottom:2px dotted var(--navy)}
-  .side ul{margin:0 0 14px;padding-left:16px}
-  .counter{display:inline-block;padding:2px 8px;font:bold 18px "Courier New",monospace;letter-spacing:4px;color:var(--lime);background:#000;border:2px inset #888}
-  .blink{color:var(--hot);font-weight:bold;animation:blink 1s steps(2,start) infinite}
-  @keyframes blink{to{visibility:hidden}}
-  .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px;padding:6px;background:var(--silver);border:2px solid;border-color:#fff #808080 #808080 #fff}
-  .bar select,.bar input{font:13px Verdana;padding:2px;border:2px inset #999}
-  .bar input{flex:1;min-width:120px}
-  button{font:bold 13px Verdana;padding:3px 12px;cursor:pointer;background:var(--silver);border:2px solid;border-color:#fff #404040 #404040 #fff}
-  button:active{border-color:#404040 #fff #fff #404040}
-  table.list{width:100%;border-collapse:collapse;font-size:13px;background:#fff}
-  table.list th{padding:3px 6px;text-align:left;background:var(--silver);border:2px solid;border-color:#fff #808080 #808080 #fff}
-  table.list td{padding:3px 6px;border:1px solid #c0c0c0}
-  table.list tr:nth-child(even) td{background:#eef0ff}
-  .stars{color:#e69500;letter-spacing:1px;white-space:nowrap}
-  .tag{display:inline-block;margin:0 2px 2px 0;padding:0 5px;font-size:11px;color:#fff;background:var(--purple);border:1px solid #000}
-  .cons{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:6px}
-  .box{padding:8px;background:#fff;border:2px inset #999}
-  .box b{color:var(--navy)}
-  .rev{margin:6px 0;padding:6px 8px;background:#fff;border:2px inset #999}
-  .login input{width:100%;margin:2px 0 6px;padding:3px;font:13px Verdana;border:2px inset #999}
-  .auth-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-  .notice{padding:6px 8px;margin-bottom:8px;background:#eef0ff;border:2px solid var(--navy);font-weight:bold}
-  .form-error{background:#ffe8e0;border-color:var(--hot);color:#900}
-  .tiny{margin-top:10px;font-size:11px;color:#444;text-align:center}
-  .status{display:flex;justify-content:space-between;padding:3px 8px;font-size:12px;border-top:1px solid #808080}
-  :focus-visible{outline:2px dotted var(--hot);outline-offset:2px}
-  @media (prefers-reduced-motion:reduce){.ticker span,.blink{animation:none;padding-left:8px}}
-  @media (max-width:700px){.page,.auth-grid{grid-template-columns:1fr}h1{font-size:26px}}
-</style>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
 <div class="win">
@@ -237,9 +189,9 @@ genres.sort().forEach(function(g){$("fg").add(new Option(g,g))});
 function render(){
   var c=$("fc").value,g=$("fg").value,s=$("fs").value.toLowerCase();
   var rows=games.filter(function(x){return(!c||x.c===c)&&(!g||x.g.indexOf(g)>-1)&&(!s||x.t.toLowerCase().indexOf(s)>-1)})
-   .sort(function(a,b){return a.y-b.y||a.t.localeCompare(b.t)});
+   .sort(function(a,b){return (a.y||9999)-(b.y||9999)||a.t.localeCompare(b.t)});
   $("games").innerHTML=rows.map(function(x){var a=avg(x.t);
-    return "<tr><td>"+esc(x.t)+"</td><td>"+esc(x.c)+"</td><td>"+x.y+"</td><td>"+esc(x.p)+"</td><td>"+
+    return '<tr><td><a href="game.php?id='+x.id+'">'+esc(x.t)+"</a></td><td>"+esc(x.c)+"</td><td>"+(x.y||"")+"</td><td>"+esc(x.p)+"</td><td>"+
     x.g.map(function(t){return '<span class="tag">'+esc(t)+"</span>"}).join("")+
     '</td><td class="stars">'+(a?stars(a):"no reviews")+"</td></tr>"}).join("")||'<tr><td colspan="6">No games match. Try clearing a filter.</td></tr>';
   $("shown").textContent="Showing "+rows.length+" of "+games.length+" games";
@@ -257,4 +209,4 @@ render();
 try{var n=parseInt(localStorage.getItem("emu_visits")||"42",10)+1;localStorage.setItem("emu_visits",n);$("count").textContent=("000000"+n).slice(-6)}catch(e){}
 </script>
 </body>
-</html>
+</html>
