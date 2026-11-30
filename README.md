@@ -1,6 +1,6 @@
 # romsite
 
-Catalog site for GameCube, Wii and Wii U games (about 2,500). MySQL database, PHP pages.
+Catalog site for GameCube, Wii and Wii U games. MySQL database, PHP pages.
 
 ## Setup
 
