@@ -187,12 +187,18 @@ JOIN game_genres gg ON gg.game_id = g.game_id
 JOIN genres ge      ON ge.genre_id = gg.genre_id
 ORDER BY c.release_year, g.title;
 
--- Average star rating per game (games with no reviews show NULL):
-SELECT g.title, ROUND(AVG(r.rating), 1) AS avg_rating, COUNT(r.review_id) AS review_count
+-- Average star rating per game. Games with no reviews would get NULL from
+-- AVG(), so COALESCE swaps that NULL for the text 'No reviews yet'.
+-- (COALESCE returns the first value in its list that isn't NULL.)
+-- CAST turns the number into text so both kinds of value fit one column.
+-- We sort on the real number, so rated games come first, best on top.
+SELECT g.title,
+       COALESCE(CAST(ROUND(AVG(r.rating), 1) AS CHAR), 'No reviews yet') AS avg_rating,
+       COUNT(r.review_id) AS review_count
 FROM games g
 LEFT JOIN reviews r ON r.game_id = g.game_id
 GROUP BY g.game_id, g.title
-ORDER BY avg_rating DESC;
+ORDER BY AVG(r.rating) DESC, g.title;
 
 -- All Wii games, newest first:
 SELECT g.title, g.release_year

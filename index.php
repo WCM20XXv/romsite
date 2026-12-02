@@ -193,7 +193,7 @@ function render(){
   $("games").innerHTML=rows.map(function(x){var a=avg(x.t);
     return '<tr><td><a href="game.php?id='+x.id+'">'+esc(x.t)+"</a></td><td>"+esc(x.c)+"</td><td>"+(x.y||"")+"</td><td>"+esc(x.p)+"</td><td>"+
     x.g.map(function(t){return '<span class="tag">'+esc(t)+"</span>"}).join("")+
-    '</td><td class="stars">'+(a?stars(a):"no reviews")+"</td></tr>"}).join("")||'<tr><td colspan="6">No games match. Try clearing a filter.</td></tr>';
+    '</td><td class="stars">'+(a?stars(a):"No reviews yet")+"</td></tr>"}).join("")||'<tr><td colspan="6">No games match. Try clearing a filter.</td></tr>';
   $("shown").textContent="Showing "+rows.length+" of "+games.length+" games";
 }
 ["fc","fg"].forEach(function(i){$(i).onchange=render});$("fs").oninput=render;
